@@ -1050,6 +1050,17 @@
     margin: 0; font-weight: 900; font-size: 13px; color: #eafbe0;
     text-shadow: 0 1px 3px rgba(30,70,15,.65);
   }
+  /* selo de versão: confirma de relance que a versão nova carregou
+     (se não aparecer, o navegador está servindo o cache antigo) */
+  .versao-selo {
+    position: absolute; z-index: 2;
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    margin: 0; padding: 3px 10px; border-radius: 999px;
+    background: rgba(44,90,24,.72); border: 1.5px solid rgba(255,248,230,.75);
+    font-weight: 900; font-size: 11.5px; letter-spacing: .02em; color: #fff8e6;
+    text-shadow: 0 1px 2px rgba(30,70,15,.6); pointer-events: none;
+  }
   @media (max-height: 700px) {
     .apresentacao-conteudo { width: min(94vw, 56dvh, 580px); }
     .apresentacao-sub { display: none; }
@@ -1095,6 +1106,7 @@
     </button>
     <p class="apresentacao-credito">Desenvolvido por EJMR</p>
   </div>
+  <p class="versao-selo">v2 tempo real • 15/12/2026</p>
 </div>
 
 <canvas id="game" role="img" aria-label="Fazendinha isométrica com 16 lotes de terra, celeiro vermelho, casinha de cachorro e cerca de madeira. Escolha sementes na loja (catálogo com novas sementes liberadas por nível, cada uma com custo, tempo de crescimento, valor de venda e tempo para estragar), are, plante pagando o custo de plantio, regue, limpe ervas daninhas e lagartas, colha com a cesta para ganhar moedas e XP antes que a planta madura estrague, compre a galinha na loja e toque nela para coletar o ovo quando o selo dourado aparecer, compre a ovelha e a vaca de criação na loja (liberadas por nível) e toque nelas no pasto para coletar lã e leite quando o selo dourado aparecer, compre fertilizante na loja e aplique com o botão Adubo numa planta ainda crescendo para cortar metade do tempo restante de crescimento (não funciona em planta madura ou estragada e não muda o tempo para estragar depois de madura), plante flores da loja para ganhar Popularidade e um bônus percentual nas moedas das suas colheitas (flores não podem ser roubadas; colha para o buquê, envie flores aos vizinhos e receba flores deles para subir a Popularidade), compre o cachorro de guarda para proteger suas frutas, enfeite áreas livres da fazenda com as decorações da loja, que dão XP ao comprar, e visite as fazendas dos vizinhos Beto, Lúcia e Toninho, alternando entre eles nas plaquinhas no topo da tela de visita: cada um tem cenário, culturas, flores e cachorro de guarda próprios (o do Beto acorda metade das vezes, a Lúcia não tem cachorro de guarda e o do Toninho quase sempre está acordado), e os botões Erva e Lagarta colocam pragas nos canteiros crescendo do vizinho visitado para ganhar XP e pausar o crescimento (o cachorro de guarda acordado bloqueia a travessura). O botão de histórico no topo abre o registro das últimas atividades da fazenda, como ajuda e furtos de vizinhos, pragas, bloqueios do cachorro de guarda e colheitas estragadas. O painel de missões (plaquinha compacta no celular, que abre o painel completo ao tocar) mostra o objetivo atual da trilha progressiva, o progresso e o botão de resgate da recompensa; ao resgatar, a próxima missão aparece até a conclusão da trilha. O botão de amigos abre o login, o código único da sua fazenda e a lista de amigos reais para visitar, ajudar, furtar ou deixar pragas na fazenda deles; quando um amigo entra na sua fazenda ou mexe na sua plantação, o mapa atualiza na hora e aparece um diálogo avisando."></canvas>
@@ -2809,7 +2821,10 @@
   var firebaseAuth = null, firebaseDB = null, firebasePronto = false;
   var fbAuthMod = null, fbStoreMod = null;   // namespaces dos SDKs modulares
   var firebaseInicializando = null;          // promessa única de inicialização
-  var ultimoErroOnline = "";                 // aviso do que falta ativar, p/ o painel
+  var ultimoErroOnline = "";                 // erro exato do Firebase + orientação, p/ o painel
+  var ultimoErroOnlineCodigo = "";           // código exato (ex.: auth/unauthorized-domain)
+  var ultimoErroOnlineOrigem = "";           // login/salvar/amigo/escuta/codigo: sucesso da mesma origem limpa
+  var ultimoErroOnlineEm = 0;                // evita repetir o mesmo aviso a cada tentativa
   var onlineAberto = false;
   var amigosOnline = {};              // chave -> { uid, codigo, nome, dados }
   var filaHistoricoAmigo = [];        // ações feitas na fazenda do amigo, p/ o histórico dele
@@ -3180,6 +3195,7 @@
     var tarefa = function () { return salvarFazendaInterna(dados); };
     var resultado = filaSalvarMinhaFazenda.then(tarefa, tarefa);
     filaSalvarMinhaFazenda = resultado.catch(function () {});
+    resultado.catch(function (e) { mostrarErroOnline(e, "salvar"); });
     return resultado;
   }
   async function salvarFazendaInterna(dados) {
@@ -3232,6 +3248,7 @@
         await fbStoreMod.setDoc(refFazenda(usuarioOnline.uid), dados, { merge: true });
       }
       ultimoSalvoEm = dados.atualizadoEm || Date.now();
+      limparErroOnline("salvar");
       if (dadosServidorComAcao) {
         processarAcaoAmigo(dadosServidorComAcao);
         ultimoHashSalvo = hashEstadoImportante(serializarFazenda());
@@ -3360,12 +3377,12 @@
   }
   async function aoLogarOnlineInterna(user) {
     usuarioOnline = user;
-    ultimoErroOnline = "";
+    ultimoErroOnline = ""; ultimoErroOnlineCodigo = ""; ultimoErroOnlineOrigem = "";
     onlineBtn.classList.add("online-on");
     renderOnlinePanel();
     var dados = await carregarFazenda();
     if (dados && normalizarCodigoFazenda(dados.codigo)) codigoFazenda = normalizarCodigoFazenda(dados.codigo);
-    try { await garantirCodigoFazenda(); } catch (e) { /* código segue o já salvo */ }
+    try { await garantirCodigoFazenda(); } catch (e) { mostrarErroOnline(e, "codigo"); }
     var codigoValido = codigoFazenda;   // código registrado no Firestore (não o sorteado local)
     /* plantou antes do login concluir? Essas plantações ficam só no
        fallback local e seriam apagadas pela fazenda antiga da nuvem
@@ -3432,7 +3449,7 @@
          rega só muda a umidade e a visita não muda canteiro nenhum,
          e as duas precisam aparecer na hora (mapa + diálogo) */
       processarAcaoAmigo(snap.data());
-    }, function () { /* sem escuta, o jogo segue igual */ });
+    }, function (e) { mostrarErroOnline(e, "escuta"); });
   }
   /* amizade recíproca: procura fazendas que têm meu uid na lista de
      amigos (ou seja, quem adicionou meu código) e registra essas
@@ -3467,7 +3484,7 @@
         }
         renderOnlinePanel();
       }
-    } catch (e) { /* consulta recusada/sem rede: segue o jogo */ }
+    } catch (e) { mostrarErroOnline(e, "escuta"); }
     descobrindoAmigos = false;
     return novos.length;
   }
@@ -3478,32 +3495,86 @@
     onlineBtn.classList.remove("online-on");
     renderOnlinePanel();
   }
-  function mostrarErroOnline(e) {
+  /* limpa o erro guardado quando a mesma operação volta a funcionar
+     (ex.: gravou depois de um permission-denied corrigido nas regras) */
+  function limparErroOnline(origem) {
+    if (!ultimoErroOnline || (origem && ultimoErroOnlineOrigem !== origem)) return;
+    ultimoErroOnline = ""; ultimoErroOnlineCodigo = ""; ultimoErroOnlineOrigem = "";
+    renderOnlinePanel();
+  }
+  /* erro do online SEM aviso genérico: mostra o código exato que o
+     Firebase devolveu (auth/unauthorized-domain, permission-denied…)
+     na mensagem da tela e no painel de amigos, com a correção
+     específica de cada código. Assim dá para saber se é domínio não
+     autorizado, método de login desligado, regra do Firestore ou
+     cache da versão antiga (selo v2 na apresentação). */
+  function mostrarErroOnline(e, origem) {
     var bruto = (e && (e.code || e.message)) ? String(e.code || e.message) : String(e || "erro desconhecido");
-    var msg = e && e.message ? e.message : bruto;
-    if (bruto.indexOf("configuration-not-found") >= 0) {
-      msg = "o Authentication ainda não foi ativado no projeto colheita-feliz-online. No console do Firebase, abra Authentication, clique em Começar e ative os métodos Google e Anônimo (conta rápida).";
-    } else if (bruto.indexOf("operation-not-allowed") >= 0) {
-      msg = "este método de login ainda não está ativado. No console do Firebase, em Authentication > Sign-in method, ative Google e Anônimo (conta rápida).";
-    } else if (bruto.indexOf("unauthorized-domain") >= 0) {
-      msg = "este domínio ainda não está autorizado no Firebase Authentication (adicione-o em Authentication > Configurações > Domínios autorizados).";
-    } else if (bruto.indexOf("permission-denied") >= 0 || bruto.indexOf("PERMISSION_DENIED") >= 0) {
-      msg = "o Firestore recusou o acesso. Confira se o banco foi criado em Firestore Database e se as regras publicadas permitem usuários logados lerem e escreverem nas coleções fazendas e codigosFazenda.";
-    } else if (bruto.indexOf("not been used") >= 0 || bruto.indexOf("is disabled") >= 0 ||
-               bruto.indexOf("failed-precondition") >= 0 || bruto.indexOf("unavailable") >= 0) {
-      msg = "o Firestore ainda não respondeu: crie o banco em Firestore Database no console do Firebase (modo de produção) e publique as regras das coleções fazendas e codigosFazenda.";
-    } else if (bruto.indexOf("popup-closed") >= 0) {
-      msg = "a janela de login foi fechada antes de concluir. Toque em entrar de novo quando quiser.";
-    } else if (bruto.indexOf("popup-blocked") >= 0) {
-      msg = "o navegador bloqueou a janela de login do Google. Permita pop-ups para este jogo ou use a conta rápida.";
-    } else if (bruto.indexOf("network-request-failed") >= 0 || bruto.indexOf("Failed to fetch") >= 0 ||
-               bruto.indexOf("import") >= 0 || bruto.indexOf("load") >= 0) {
-      msg = "não foi possível falar com o Firebase agora (sem conexão ou SDK bloqueado). Confira a internet e toque em entrar de novo.";
+    var mensagemBruta = e && e.message ? String(e.message) : bruto;
+    var codigo = e && e.code ? String(e.code) : "";
+    if (!codigo) {
+      var achado = mensagemBruta.match(/(auth|firestore)\/[a-z0-9-]+/i) ||
+                   bruto.match(/(auth|firestore)\/[a-z0-9-]+/i);
+      if (achado) codigo = achado[0].toLowerCase();
     }
-    ultimoErroOnline = "Online ainda não ativou: " + msg +
+    if (!codigo) {
+      /* Firestore às vezes traz o código solto na mensagem, sem e.code */
+      var solto = bruto.match(/(permission-denied|PERMISSION_DENIED|unauthenticated|unavailable|failed-precondition|not-found|resource-exhausted|deadline-exceeded)/);
+      if (solto) codigo = solto[0].toLowerCase().replace("_", "-");
+    }
+    var chave = (codigo || bruto).toLowerCase();
+    var dominio = "";
+    try { dominio = window.location.hostname || ""; } catch (erroDominio) { dominio = ""; }
+    var orientacao = "";
+    if (chave.indexOf("unauthorized-domain") >= 0) {
+      orientacao = "autorize " + (dominio ? "o domínio " + dominio : "o domínio desta página") +
+        " em Authentication > Configurações > Domínios autorizados no console do Firebase e recarregue o jogo.";
+    } else if (chave.indexOf("configuration-not-found") >= 0) {
+      orientacao = "o Authentication ainda não foi iniciado no projeto colheita-feliz-online: no console do Firebase abra Authentication, clique em Começar e ative os métodos Google e Anônimo (conta rápida).";
+    } else if (chave.indexOf("operation-not-allowed") >= 0 || chave.indexOf("admin-restricted-operation") >= 0) {
+      orientacao = "este método de login está desligado: em Authentication > Sign-in method ative Google e Anônimo (a conta rápida usa o Anônimo) e recarregue o jogo.";
+    } else if (chave.indexOf("permission-denied") >= 0 || chave.indexOf("permission_denied") >= 0) {
+      orientacao = "o Firestore recusou pelas regras de segurança: em Firestore Database > Regras, publique as regras que permitem usuário logado ler e escrever nas coleções fazendas e codigosFazenda (incluindo o campo amigos e apagar o próprio código ao sair da conta).";
+    } else if (chave.indexOf("unauthenticated") >= 0) {
+      orientacao = "a sessão caiu ou expirou: abra o painel de amigos e entre de novo na conta rápida ou no Google.";
+    } else if (chave.indexOf("invalid-api-key") >= 0 || chave.indexOf("api-key-not-valid") >= 0 ||
+               chave.indexOf("app-not-authorized") >= 0) {
+      orientacao = "a chave/configuração do Firebase não foi aceita: confira se o CONFIG_FIREBASE do código é o do projeto colheita-feliz-online e se a chave não tem restrição de domínio barrando " +
+        (dominio || "esta página") + ".";
+    } else if (chave.indexOf("popup-closed") >= 0 || chave.indexOf("cancelled-popup") >= 0) {
+      orientacao = "a janela de login do Google foi fechada antes de concluir: toque em Entrar com Google de novo ou use a conta rápida.";
+    } else if (chave.indexOf("popup-blocked") >= 0) {
+      orientacao = "o navegador bloqueou a janela de login do Google: permita pop-ups para este site ou use a conta rápida.";
+    } else if (chave.indexOf("network-request-failed") >= 0 || chave.indexOf("failed to fetch") >= 0 ||
+               chave.indexOf("import") >= 0 || chave.indexOf("load") >= 0) {
+      orientacao = "não deu para falar com o Firebase (internet ou SDK bloqueado): confira a conexão, feche a aba, abra o jogo de novo e, se persistir, limpe o cache do site.";
+    } else if (chave.indexOf("not been used") >= 0 || chave.indexOf("is disabled") >= 0 ||
+               chave.indexOf("failed-precondition") >= 0 || chave.indexOf("not-found") >= 0) {
+      orientacao = "o Firestore ainda não está pronto: crie o banco em Firestore Database (modo de produção) no console do Firebase e publique as regras das coleções fazendas e codigosFazenda.";
+    } else if (chave.indexOf("unavailable") >= 0 || chave.indexOf("deadline-exceeded") >= 0) {
+      orientacao = "o Firebase não respondeu agora: confira a internet e tente de novo em instantes; se repetir, confira se o banco existe em Firestore Database.";
+    } else if (chave.indexOf("resource-exhausted") >= 0) {
+      orientacao = "a cota gratuita do Firebase estourou por hoje: o online volta quando a cota renovar; a fazenda local segue jogável.";
+    } else if (codigo) {
+      orientacao = "anote esse código e confira Authentication e Firestore Database > Regras no console do Firebase; se não resolver, mande uma captura do painel de amigos com o código.";
+    } else {
+      codigo = "sem código do Firebase";
+      orientacao = "detalhe: " + mensagemBruta + " Confira a internet, recarregue o jogo e veja Authentication e Firestore Database > Regras no console.";
+    }
+    if (!codigo) codigo = "sem código do Firebase (falha de rede/SDK)";
+    var rotuloCodigo = codigo.indexOf("sem código") === 0 ? codigo : "código do Firebase: " + codigo;
+    var agora = Date.now();
+    var mesmoErroRecente = ultimoErroOnlineCodigo === codigo && agora - ultimoErroOnlineEm < 30000;
+    ultimoErroOnlineCodigo = codigo;
+    ultimoErroOnlineOrigem = origem || ultimoErroOnlineOrigem || "online";
+    ultimoErroOnlineEm = agora;
+    ultimoErroOnline = "Online com erro — " + rotuloCodigo + ". Para corrigir: " + orientacao +
+      " Confira também o selo na tela de apresentação (v2 tempo real • 15/12/2026): se ele não aparecer, o navegador carregou a versão antiga do cache — feche a aba, limpe o cache do site e abra de novo." +
       " Enquanto isso, sua fazenda segue jogável em modo local nesta sessão.";
     onlineStatusEl.textContent = ultimoErroOnline;
-    setHint("O online ainda não ativou, mas sua fazenda local segue jogável. Veja o painel de amigos para o que falta.", "alert", 3.6);
+    if (!mesmoErroRecente) {
+      setHint("Online falhou (" + codigo + "): " + orientacao + " Veja o painel de amigos.", "alert", 7);
+    }
   }
   async function loginGoogle() {
     ensureAudio(); sfx.select();
@@ -3676,8 +3747,10 @@
     var logado = !!usuarioOnline;
     if (!configurado) {
       onlineStatusEl.textContent = "Modo local por enquanto: o online com amigos reais ativa quando as chaves do Firebase forem preenchidas em CONFIG_FIREBASE no código. Sua fazenda já salva e carrega pelas funções prontas, usando o fallback local desta sessão.";
+    } else if (ultimoErroOnline) {
+      onlineStatusEl.textContent = ultimoErroOnline;
     } else if (!logado) {
-      onlineStatusEl.textContent = ultimoErroOnline ||
+      onlineStatusEl.textContent =
         "Entrando na conta rápida automática para sua fazenda gravar no Firebase em tempo real... Se saiu da conta, toque em Conta rápida ou Google para entrar de novo com uma fazenda nova.";
     } else {
       onlineStatusEl.textContent = "Online conectado e gravando em tempo real no Firebase: plantar, regar, colher e mexer na fazenda do amigo atualiza o mapa dele na hora, com diálogo de visita. A amizade é dos dois lados: quem adicionar seu código aparece aqui para você visitar de volta.";
@@ -3907,7 +3980,7 @@
           atualizacao.amigos = listaDele;
         }
         await fbStoreMod.updateDoc(refFazenda(uid), atualizacao);
-      } catch (e) { /* descoberta recíproca cobre esse caso */ }
+      } catch (e) { mostrarErroOnline(e, "amigo"); }
       onlineStatusEl.textContent = "Amigo " + codigo + " adicionado dos dois lados! Toque em Visitar para ver as plantações reais dele — e você já aparece nos amigos dele para ele visitar sua fazenda também.";
       setHint("Amigo " + codigo + " adicionado! A amizade vale dos dois lados: visite a fazenda dele e ele visita a sua.", "good", 3.8);
       renderOnlinePanel();
@@ -3955,7 +4028,7 @@
     salvamentosAmigoPendentes++;
     filaSalvarAmigo = filaSalvarAmigo.then(function () {
       return salvarAcaoNaFazendaAmigo(job);
-    }).catch(mostrarErroOnline).then(function () {
+    }).catch(function (e) { mostrarErroOnline(e, "amigo"); }).then(function () {
       salvamentosAmigoPendentes = Math.max(0, salvamentosAmigoPendentes - 1);
     });
   }
@@ -4007,6 +4080,7 @@
       amigo.dados.historico = historicoNovo;
       transacao.update(ref, atualizacao);
     });
+    limparErroOnline("amigo");
     renderOnlinePanel();
   }
   /* visitando um amigo, escuto o documento dele: se ele plantar,
@@ -4032,7 +4106,7 @@
       }
       plots = neighborPlots;
       if (alterados.length && typeof atualizarBannerVizinho === "function") atualizarBannerVizinho();
-    }, function () { /* sem escuta, a visita segue com a cópia carregada */ });
+    }, function (e) { mostrarErroOnline(e, "escuta"); });
   }
   function pararEscutaAmigoVisitado() {
     if (cancelarEscutaAmigoVisitado) { cancelarEscutaAmigoVisitado(); cancelarEscutaAmigoVisitado = null; }

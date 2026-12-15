@@ -702,6 +702,77 @@
   #hint.alert { background: rgba(146, 64, 14, .94); }
   #hint.good { background: rgba(46, 110, 40, .94); }
 
+  /* ---------- diálogo de visita de amigo real ----------
+     Cartão no céu, abaixo do HUD: aparece na hora quando um amigo
+     entra na sua fazenda ou mexe na plantação (regar, colher/roubar,
+     soltar lagarta...). Não bloqueia o toque nos canteiros (só o
+     botão de fechar recebe toque) e some sozinho em alguns segundos. */
+  #visitaDialogo {
+    position: fixed; left: 50%; transform: translate(-50%, -14px);
+    top: calc(max(12px, env(safe-area-inset-top, 0px)) + 72px);
+    z-index: 18; width: min(430px, calc(100vw - 24px));
+    display: none; gap: 11px; align-items: flex-start;
+    background: linear-gradient(180deg, #fff8e2, #ffedb9);
+    border: 4px solid #7a4f26; border-radius: 20px;
+    box-shadow: 0 7px 0 rgba(66,40,14,.5), 0 22px 44px rgba(40,25,5,.42),
+      inset 0 2px 0 rgba(255,255,255,.8);
+    padding: 11px 12px 12px 14px; color: #6b4222;
+    pointer-events: none;
+  }
+  #visitaDialogo.show { display: flex; transform: translate(-50%, 0); animation: visitaDialogoEntra .22s ease; }
+  @keyframes visitaDialogoEntra { from { opacity: 0; transform: translate(-50%, -14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  #visitaDialogo.alerta { border-color: #b3541e; background: linear-gradient(180deg, #fff3e2, #ffd9b8); }
+  #visitaDialogo .visita-icone {
+    flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(180deg, #8fe05e, #51b32e); border: 3px solid #3f7a26;
+    font-size: 23px; line-height: 1; box-shadow: inset 0 2px 0 rgba(255,255,255,.55);
+  }
+  #visitaDialogo.alerta .visita-icone { background: linear-gradient(180deg, #ffb35c, #f76707); border-color: #b3541e; }
+  #visitaDialogo .visita-textos { flex: 1; min-width: 0; }
+  #visitaDialogo .visita-titulo {
+    font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 18px; line-height: 1.15; color: #5d3a1a;
+  }
+  #visitaDialogo .visita-texto { margin-top: 2px; font-weight: 900; font-size: 14.5px; line-height: 1.3; color: #7a4a12; }
+  #visitaDialogo .visita-fechar {
+    flex: none; width: 34px; height: 34px; min-height: 34px; border-radius: 50%; cursor: pointer;
+    border: 2.5px solid #8a5a33; background: linear-gradient(180deg,#fff8e6,#ffe9b8);
+    font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 15px; color: #7a4a12;
+    box-shadow: 0 2px 0 rgba(90,55,20,.45); display: grid; place-items: center; padding: 0;
+    pointer-events: none;
+  }
+  #visitaDialogo.show .visita-fechar { pointer-events: auto; }
+  #visitaDialogo .visita-fechar:focus-visible { outline: 3px solid #1971c2; outline-offset: 2px; }
+  @media (max-width: 560px) {
+    /* abaixo do HUD de duas linhas e da plaquinha de missão */
+    #visitaDialogo { top: calc(max(12px, env(safe-area-inset-top, 0px)) + 124px); padding: 10px 10px 11px 12px; }
+    #visitaDialogo .visita-titulo { font-size: 16.5px; }
+    #visitaDialogo .visita-texto { font-size: 13.5px; }
+    #visitaDialogo .visita-icone { width: 40px; height: 40px; font-size: 21px; }
+  }
+  @media (prefers-reduced-motion: reduce) { #visitaDialogo.show { animation: none; } }
+
+  /* ---------- confirmação de sair e apagar o registro ---------- */
+  #logoutConfirm {
+    position: fixed; inset: 0; z-index: 24; display: none; place-items: center; padding: 16px;
+    background: rgba(46, 30, 12, .55); backdrop-filter: blur(2px);
+  }
+  #logoutConfirm.open { display: grid; }
+  .logout-panel {
+    width: min(430px, 96vw);
+    background: linear-gradient(180deg, #fff8e2, #ffedb9);
+    border: 5px solid #7a4f26; border-radius: 24px; outline: 3px solid #5d3a1a;
+    box-shadow: 0 10px 0 rgba(66,40,14,.55), 0 30px 60px rgba(40,25,5,.5);
+    padding: 18px 18px 16px; color: #6b4222; text-align: center;
+  }
+  .logout-panel h2 { margin: 0 0 8px; font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 23px; color: #5d3a1a; }
+  .logout-panel p { margin: 0 0 16px; font-weight: 900; font-size: 15px; line-height: 1.4; color: #7a4a12; }
+  .logout-botoes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .logout-botoes .online-btn { min-height: 48px; font-size: 16px; padding: 9px 20px; }
+  .logout-botoes .online-btn.perigo {
+    background: linear-gradient(180deg, #ff8787, #e03131); border-color: #a61e1e; color: #fff;
+    text-shadow: 0 1px 2px rgba(90,10,10,.5);
+  }
+
   /* ---------- Barra de ferramentas ---------- */
   .toolbar {
     position: fixed; left: 50%; transform: translateX(-50%);
@@ -1026,7 +1097,7 @@
   </div>
 </div>
 
-<canvas id="game" role="img" aria-label="Fazendinha isométrica com 16 lotes de terra, celeiro vermelho, casinha de cachorro e cerca de madeira. Escolha sementes na loja (catálogo com novas sementes liberadas por nível, cada uma com custo, tempo de crescimento, valor de venda e tempo para estragar), are, plante pagando o custo de plantio, regue, limpe ervas daninhas e lagartas, colha com a cesta para ganhar moedas e XP antes que a planta madura estrague, compre a galinha na loja e toque nela para coletar o ovo quando o selo dourado aparecer, compre a ovelha e a vaca de criação na loja (liberadas por nível) e toque nelas no pasto para coletar lã e leite quando o selo dourado aparecer, compre fertilizante na loja e aplique com o botão Adubo numa planta ainda crescendo para cortar metade do tempo restante de crescimento (não funciona em planta madura ou estragada e não muda o tempo para estragar depois de madura), plante flores da loja para ganhar Popularidade e um bônus percentual nas moedas das suas colheitas (flores não podem ser roubadas; colha para o buquê, envie flores aos vizinhos e receba flores deles para subir a Popularidade), compre o cachorro de guarda para proteger suas frutas, enfeite áreas livres da fazenda com as decorações da loja, que dão XP ao comprar, e visite as fazendas dos vizinhos Beto, Lúcia e Toninho, alternando entre eles nas plaquinhas no topo da tela de visita: cada um tem cenário, culturas, flores e cachorro de guarda próprios (o do Beto acorda metade das vezes, a Lúcia não tem cachorro de guarda e o do Toninho quase sempre está acordado), e os botões Erva e Lagarta colocam pragas nos canteiros crescendo do vizinho visitado para ganhar XP e pausar o crescimento (o cachorro de guarda acordado bloqueia a travessura). O botão de histórico no topo abre o registro das últimas atividades da fazenda, como ajuda e furtos de vizinhos, pragas, bloqueios do cachorro de guarda e colheitas estragadas. O painel de missões (plaquinha compacta no celular, que abre o painel completo ao tocar) mostra o objetivo atual da trilha progressiva, o progresso e o botão de resgate da recompensa; ao resgatar, a próxima missão aparece até a conclusão da trilha. O botão de amigos abre o login, o código único da sua fazenda e a lista de amigos reais para visitar, ajudar, furtar ou deixar pragas na fazenda deles."></canvas>
+<canvas id="game" role="img" aria-label="Fazendinha isométrica com 16 lotes de terra, celeiro vermelho, casinha de cachorro e cerca de madeira. Escolha sementes na loja (catálogo com novas sementes liberadas por nível, cada uma com custo, tempo de crescimento, valor de venda e tempo para estragar), are, plante pagando o custo de plantio, regue, limpe ervas daninhas e lagartas, colha com a cesta para ganhar moedas e XP antes que a planta madura estrague, compre a galinha na loja e toque nela para coletar o ovo quando o selo dourado aparecer, compre a ovelha e a vaca de criação na loja (liberadas por nível) e toque nelas no pasto para coletar lã e leite quando o selo dourado aparecer, compre fertilizante na loja e aplique com o botão Adubo numa planta ainda crescendo para cortar metade do tempo restante de crescimento (não funciona em planta madura ou estragada e não muda o tempo para estragar depois de madura), plante flores da loja para ganhar Popularidade e um bônus percentual nas moedas das suas colheitas (flores não podem ser roubadas; colha para o buquê, envie flores aos vizinhos e receba flores deles para subir a Popularidade), compre o cachorro de guarda para proteger suas frutas, enfeite áreas livres da fazenda com as decorações da loja, que dão XP ao comprar, e visite as fazendas dos vizinhos Beto, Lúcia e Toninho, alternando entre eles nas plaquinhas no topo da tela de visita: cada um tem cenário, culturas, flores e cachorro de guarda próprios (o do Beto acorda metade das vezes, a Lúcia não tem cachorro de guarda e o do Toninho quase sempre está acordado), e os botões Erva e Lagarta colocam pragas nos canteiros crescendo do vizinho visitado para ganhar XP e pausar o crescimento (o cachorro de guarda acordado bloqueia a travessura). O botão de histórico no topo abre o registro das últimas atividades da fazenda, como ajuda e furtos de vizinhos, pragas, bloqueios do cachorro de guarda e colheitas estragadas. O painel de missões (plaquinha compacta no celular, que abre o painel completo ao tocar) mostra o objetivo atual da trilha progressiva, o progresso e o botão de resgate da recompensa; ao resgatar, a próxima missão aparece até a conclusão da trilha. O botão de amigos abre o login, o código único da sua fazenda e a lista de amigos reais para visitar, ajudar, furtar ou deixar pragas na fazenda deles; quando um amigo entra na sua fazenda ou mexe na sua plantação, o mapa atualiza na hora e aparece um diálogo avisando."></canvas>
 
 <div class="hud">
   <div class="pill" id="coinPill" aria-label="Moedas">
@@ -1128,7 +1199,7 @@
   <div class="online-login-row">
     <button class="online-btn google" id="loginGoogleBtn">Entrar com Google</button>
     <button class="online-btn primary" id="loginQuickBtn">Conta rápida</button>
-    <button class="online-btn" id="logoutBtn" hidden>Sair da conta</button>
+    <button class="online-btn" id="logoutBtn" hidden>Sair e apagar registro</button>
   </div>
   <form class="online-add" id="addFriendForm">
     <input class="online-input" id="friendCodeInput" type="text" inputmode="text" autocomplete="off"
@@ -1192,6 +1263,33 @@
 <div id="neighborSelector" role="group" aria-label="Escolher qual vizinho visitar"></div>
 
 <div id="hint" role="status" aria-live="polite">Bem-vindo! Sua primeira missão está no painel: are 4 lotes de terra com a enxada.</div>
+
+<!-- diálogo que aparece na hora quando um amigo real entra na sua
+     fazenda ou mexe na sua plantação (regar, colher/roubar, soltar
+     lagarta, ajudar, enviar flor): o mapa atualiza junto, sem
+     precisar sair e entrar de novo -->
+<div id="visitaDialogo" role="status" aria-live="polite" aria-label="Aviso de visita de amigo">
+  <span class="visita-icone" id="visitaIcone" aria-hidden="true">👋</span>
+  <div class="visita-textos">
+    <div class="visita-titulo" id="visitaTitulo">Amigo na sua fazenda!</div>
+    <div class="visita-texto" id="visitaTexto"></div>
+  </div>
+  <button class="visita-fechar" id="visitaFecharBtn" aria-label="Fechar o aviso de visita do amigo">✕</button>
+</div>
+
+<!-- sair da conta apaga o registro antigo (fazenda e código) e
+     remove você da lista de amigos; ao entrar de novo, começa uma
+     fazenda nova, sem fazenda fantasma duplicada nos amigos -->
+<div id="logoutConfirm" role="dialog" aria-modal="true" aria-labelledby="logoutTitulo" aria-describedby="logoutTexto">
+  <div class="logout-panel">
+    <h2 id="logoutTitulo">Sair e apagar o registro?</h2>
+    <p id="logoutTexto">Sua fazenda online será apagada, você será removido da lista de amigos e, ao entrar de novo, começará com uma fazenda e um código novos. Isso não tem volta.</p>
+    <div class="logout-botoes">
+      <button class="online-btn" id="logoutCancelBtn">Cancelar</button>
+      <button class="online-btn perigo" id="logoutConfirmBtn">Sair e apagar</button>
+    </div>
+  </div>
+</div>
 <div id="tooltip" aria-hidden="true"></div>
 
 <div class="side-actions">
@@ -1581,7 +1679,12 @@
                       allow read: if request.auth != null;
                       allow create: if request.auth != null
                         && request.resource.data.uid == request.auth.uid;
-                      allow update, delete: if false;
+                      allow update: if false;
+                      // sair da conta apaga o registro antigo: o dono
+                      // pode apagar o próprio código (senão o código
+                      // velho continua apontando para a conta)
+                      allow delete: if request.auth != null
+                        && resource.data.uid == request.auth.uid;
                     }
      CATÁLOGO DE SEMENTES (todas as culturas da Loja, num bloco só):
        nome              -> nome da cultura
@@ -2316,6 +2419,7 @@
     }
     refreshLevelUI();
     atualizarPainelMissao();
+    if (typeof agendarSalvarFazendaImediato === "function") agendarSalvarFazendaImediato();
   }
   function addCoins(amount, x, y) {
     coins += amount;
@@ -2324,6 +2428,7 @@
     if (coins > picoMoedas) picoMoedas = coins;   // missão de saldo usa o maior saldo já alcançado
     refreshSeedTool(); refreshShopUI();
     atualizarPainelMissao();
+    if (typeof agendarSalvarFazendaImediato === "function") agendarSalvarFazendaImediato();
   }
 
   /* ---------------- Popularidade e buquê de flores ---------------- */
@@ -2344,6 +2449,7 @@
     popularityPill.classList.remove("pulse"); void popularityPill.offsetWidth; popularityPill.classList.add("pulse");
     refreshPopularityUI(); refreshShopUI();
     atualizarPainelMissao();
+    if (typeof agendarSalvarFazendaImediato === "function") agendarSalvarFazendaImediato();
     return gained;
   }
 
@@ -2363,7 +2469,7 @@
   var historyFoot = document.getElementById("historyFoot");
   var HISTORICO_ICONES = {
     ajuda: "✓", bom: "✓", protecao: "✓", alerta: "!", roubo: "!", praga: "!",
-    estrago: "✕", flor: "♥", nivel: "★", info: "●"
+    estrago: "✕", flor: "♥", nivel: "★", info: "●", visita: "👋", saida: "👋"
   };
   function limiteHistorico() {
     var n = Math.floor(HISTORICO_ATIVIDADES.maximoItens);
@@ -2429,6 +2535,7 @@
       renderHistorico();
       historyBadge.classList.remove("pulse"); void historyBadge.offsetWidth; historyBadge.classList.add("pulse");
     } else renderHistorico();
+    if (typeof agendarSalvarFazendaImediato === "function") agendarSalvarFazendaImediato();
   }
   function abrirHistorico() {
     if (typeof fecharOnline === "function") fecharOnline(false);
@@ -2687,11 +2794,16 @@
      completo e codigosFazenda/{FAZ-1234} liga o código único ao dono.
      Sem as chaves, caem no fallback local da sessão e nenhuma
      mecânica muda: missões, loja, vizinhos do jogo e ferramentas
-     seguem funcionando igual. Amigos reais entram como plaquinhas
-     extras no seletor de vizinhos, ao lado de Beto, Lúcia e Toninho:
-     visitar carrega canteiros, animais, cachorro e histórico reais
-     deles, e ajudar/furtar/deixar praga salva de volta na fazenda
-     deles (com registro no histórico deles). */
+     seguem funcionando igual. A conta rápida entra sozinha ao abrir
+     (Google vincula na mesma conta), toda ação real grava na hora no
+     documento fazendas/{uid} e dono e visitante escutam o documento
+     em tempo real (onSnapshot): entrar na fazenda do amigo, regar,
+     colher/roubar, soltar/limpar praga e trocar flor atualizam o
+     mapa dele na hora, com diálogo de visita na tela dele. Sair da
+     conta apaga o registro antigo (fazenda e código) e remove o uid
+     da lista de amigos dos outros. Amigos reais entram como
+     plaquinhas extras no seletor de vizinhos, ao lado de Beto, Lúcia
+     e Toninho. */
   var codigoFazenda = gerarCodigoFazenda();
   var usuarioOnline = null;
   var firebaseAuth = null, firebaseDB = null, firebasePronto = false;
@@ -2703,10 +2815,25 @@
   var filaHistoricoAmigo = [];        // ações feitas na fazenda do amigo, p/ o histórico dele
   var fallbackLocalFazenda = null;    // fallback local enquanto o Firebase não está configurado
   var ultimoHashSalvo = "";
-  var timerSalvarAmigo = null;
+  var salvamentosAmigoPendentes = 0;       // gravações na fazenda do amigo em andamento
+  var filaSalvarAmigo = Promise.resolve(); // serializa as gravações (uma ação de cada vez, na ordem)
   var cancelarEscutaMinhaFazenda = null;   // onSnapshot da minha fazenda (ações de amigos)
+  var cancelarEscutaAmigoVisitado = null;  // onSnapshot da fazenda do amigo que estou visitando
+  var chaveAmigoEscutado = null;
   var ultimoSalvoEm = 0;                   // atualizadoEm do meu último salvamento na nuvem
+  var ultimaAcaoAmigoProcessada = "";      // identidade da última ação de amigo já mostrada/aplicada
+  var inicioSessaoOnline = Date.now();     // ação de amigo anterior a isto é antiga: aplica sem diálogo
   var descobrindoAmigos = false;           // evita consultas recíprocas sobrepostas
+  var saindoDaConta = false;               // apagando o registro antigo ao sair
+  var impedirLoginAutomatico = false;      // depois de sair, só entra de novo ao tocar em entrar
+  var filaSalvarMinhaFazenda = Promise.resolve();  // salvamentos da minha fazenda, um de cada vez
+  var timerSalvarImediato = null;
+  var visitaDialogoEl = document.getElementById("visitaDialogo");
+  var visitaIconeEl = document.getElementById("visitaIcone");
+  var visitaTituloEl = document.getElementById("visitaTitulo");
+  var visitaTextoEl = document.getElementById("visitaTexto");
+  var filaDialogosVisita = [];             // diálogos de visita/ação esperando a vez
+  var dialogoVisitaAberto = false, timerDialogoVisita = null;
   var onlineBtn = document.getElementById("onlineBtn");
   var onlinePanel = document.getElementById("onlinePanel");
   var onlineStatusEl = document.getElementById("onlineStatus");
@@ -2851,12 +2978,266 @@
     (copia.historico || []).forEach(function (item) { delete item.idadeSegundos; });
     return JSON.stringify(copia);
   }
-  async function salvarFazenda(dados) {
+  /* ---------- ação de amigo na minha fazenda, em tempo real ----------
+     Quando um amigo entra na minha fazenda, rega, colhe/rouba, solta
+     lagarta, ajuda ou envia flor, ele grava no meu documento só os
+     canteiros que ele alterou + ultimaAcao { de, quando, tipo, resumo,
+     acoes, canteirosAlterados }. Aqui a ação é aplicada canteiro a
+     canteiro no meu mapa (a rega inclusive: terra seca vira molhada
+     na hora), entra no histórico com selo de novidade e aparece o
+     diálogo "Amigo #FAZ-1234 entrou na sua fazenda!". */
+  function identidadeAcaoAmigo(acao) {
+    if (!acao || !acao.de) return "";
+    return acao.de + "|" + (acao.quando || 0) + "|" + (acao.tipo || "") + "|" +
+      (Array.isArray(acao.acoes) ? acao.acoes.join("~") : (acao.resumo || ""));
+  }
+  function acaoDeAmigoPendente(dados) {
+    var acao = dados && dados.ultimaAcao;
+    if (!acao || !acao.de || acao.de === codigoFazenda) return null;
+    if (identidadeAcaoAmigo(acao) === ultimaAcaoAmigoProcessada) return null;
+    return acao;
+  }
+  /* mescla um canteiro vindo do servidor no canteiro local sem
+     rebobinar a simulação daqui: estado/cultura/praga/fruto roubado
+     vêm do servidor e a terra seca que o amigo regou volta a ficar
+     molhada; crescimento e umidade em andamento continuam os locais */
+  function mesclarCanteiroServidor(local, serv, forcarUmidade) {
+    var mudou = false;
+    if (local.state !== serv.state || local.crop !== serv.crop) {
+      local.state = serv.state; local.crop = serv.crop;
+      local.growth = serv.growth; local.stage = serv.stage;
+      local.matureAge = serv.matureAge; local.spoilWarned = serv.spoilWarned;
+      mudou = true;
+    }
+    if (local.pest !== serv.pest) {
+      local.pest = serv.pest; local.pestAt = serv.pestAt; local.pestType = serv.pestType;
+      mudou = true;
+    }
+    if (local.stolen !== serv.stolen) { local.stolen = serv.stolen; mudou = true; }
+    if (local.state === "growing" && serv.moisture > 0 &&
+        (local.moisture <= 0 || forcarUmidade)) {
+      if (local.moisture !== serv.moisture) mudou = true;
+      local.moisture = serv.moisture;
+    }
+    if (mudou) local.pop = Math.max(local.pop || 0, 0.55);
+    return mudou;
+  }
+  function mesclarCanteirosServidor(list, dadosCanteiros, indices, forcarUmidade) {
+    var serv = desserializarCanteiros(dadosCanteiros);
+    var alterados = [];
+    var alvo = Array.isArray(indices) && indices.length
+      ? indices : serv.map(function (_, i) { return i; });
+    alvo.forEach(function (i) {
+      if (list[i] && serv[i] && mesclarCanteiroServidor(list[i], serv[i], forcarUmidade)) {
+        alterados.push(i);
+      }
+    });
+    return alterados;
+  }
+  /* diálogo de visita: fila simples, um de cada vez, some sozinho */
+  function mostrarDialogoVisita(titulo, texto, icone, alerta) {
+    filaDialogosVisita.push({ titulo: titulo, texto: texto, icone: icone || "👋", alerta: !!alerta });
+    if (!dialogoVisitaAberto) proximoDialogoVisita();
+  }
+  function proximoDialogoVisita() {
+    var d = filaDialogosVisita.shift();
+    if (!d) {
+      dialogoVisitaAberto = false;
+      visitaDialogoEl.classList.remove("show");
+      return;
+    }
+    dialogoVisitaAberto = true;
+    /* código e resumo vêm do Firestore de outro jogador: textContent */
+    visitaTituloEl.textContent = d.titulo;
+    visitaTextoEl.textContent = d.texto;
+    visitaIconeEl.textContent = d.icone;
+    visitaDialogoEl.classList.toggle("alerta", d.alerta);
+    visitaDialogoEl.classList.add("show");
+    if (timerDialogoVisita) clearTimeout(timerDialogoVisita);
+    timerDialogoVisita = setTimeout(fecharDialogoVisita, 6500);
+  }
+  function fecharDialogoVisita() {
+    if (timerDialogoVisita) { clearTimeout(timerDialogoVisita); timerDialogoVisita = null; }
+    visitaDialogoEl.classList.remove("show");
+    dialogoVisitaAberto = false;
+    if (filaDialogosVisita.length) setTimeout(proximoDialogoVisita, 200);
+  }
+  document.getElementById("visitaFecharBtn").addEventListener("click", function () {
+    ensureAudio(); sfx.select();
+    fecharDialogoVisita();
+  });
+  var DIALOGO_POR_ACAO = {
+    visita:      { titulo: "Amigo entrou na sua fazenda!", icone: "👋", alerta: false },
+    regar:       { titulo: "Amigo regou sua plantação!", icone: "💧", alerta: false },
+    limparPraga: { titulo: "Amigo ajudou na sua fazenda!", icone: "🧤", alerta: false },
+    flor:        { titulo: "Troca de flores com amigo!", icone: "🌸", alerta: false },
+    roubo:       { titulo: "Amigo colheu na sua fazenda!", icone: "🧺", alerta: true },
+    praga:       { titulo: "Amigo soltou praga na sua fazenda!", icone: "🐛", alerta: true },
+    bloqueio:    { titulo: "Cachorro de guarda de olho!", icone: "🐶", alerta: false },
+    saida:       { titulo: "Amigo saiu da conta", icone: "👋", alerta: false }
+  };
+  function removerAmigoOnline(key) {
+    var amigo = amigosOnline[key];
+    if (!amigo) return;
+    if (chaveAmigoEscutado === key && cancelarEscutaAmigoVisitado) {
+      cancelarEscutaAmigoVisitado(); cancelarEscutaAmigoVisitado = null; chaveAmigoEscutado = null;
+    }
+    if (mode === "neighbor" && vizinhoAtualKey === key &&
+        typeof voltarParaMinhaFazenda === "function") {
+      filaHistoricoAmigo = [];
+      voltarParaMinhaFazenda();
+    }
+    delete amigosOnline[key];
+    delete VIZINHOS[key];
+    delete vizinhosEstado[key];
+    var btn = document.querySelector('[data-vizinho="' + key + '"]');
+    if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
+    if (typeof neighborBtns !== "undefined") {
+      neighborBtns = neighborBtns.filter(function (b) { return b.getAttribute("data-vizinho") !== key; });
+    }
+    if (typeof refreshNeighborSelector === "function") refreshNeighborSelector();
+    renderOnlinePanel();
+  }
+  function chaveAmigoPorCodigo(codigo) {
+    var chaves = Object.keys(amigosOnline);
+    for (var i = 0; i < chaves.length; i++) {
+      if (amigosOnline[chaves[i]].codigo === codigo) return chaves[i];
+    }
+    return null;
+  }
+  /* aplica a ação do amigo no meu mapa/histórico e mostra o diálogo.
+     Ação antiga (de antes de abrir o jogo) só aplica o mapa, sem
+     diálogo nem selo: ela já veio no carregamento da fazenda. */
+  function processarAcaoAmigo(dados) {
+    var acao = acaoDeAmigoPendente(dados);
+    if (!acao) return false;
+    ultimaAcaoAmigoProcessada = identidadeAcaoAmigo(acao);
+    var nova = (acao.quando || 0) > inicioSessaoOnline - 5000;
+    if (acao.tipo === "amizade") {
+      descobrirAmigosReciprocos(false).catch(function () {});
+      return true;
+    }
+    var alterados = mesclarCanteirosServidor(
+      homePlots, dados.canteiros, acao.canteirosAlterados, acao.tipo === "regar");
+    if (mode === "home") plots = homePlots;
+    if (!nova) return true;
+    var textos = (Array.isArray(acao.acoes) ? acao.acoes : []).filter(function (t) { return !!t; });
+    if (!textos.length) {
+      textos = ["Amigo " + acao.de + " " + (acao.resumo || "passou pela sua fazenda") + "."];
+    }
+    var tipoHist = { visita: "visita", regar: "ajuda", limparPraga: "ajuda", flor: "flor",
+                     roubo: "roubo", praga: "praga", bloqueio: "protecao", saida: "saida" }[acao.tipo] || "visita";
+    textos.slice().reverse().forEach(function (texto) {
+      historico.unshift({ texto: texto, tipo: tipoHist, quando: timeNow });
+    });
+    if (historico.length > limiteHistorico()) historico.length = limiteHistorico();
+    if (!historicoAberto) {
+      historicoNaoLidos = Math.min(99, historicoNaoLidos + textos.length);
+      renderHistorico();
+      historyBadge.classList.remove("pulse"); void historyBadge.offsetWidth; historyBadge.classList.add("pulse");
+    } else renderHistorico();
+    if (acao.tipo === "saida") {
+      var chaveSaida = chaveAmigoPorCodigo(acao.de);
+      if (chaveSaida) removerAmigoOnline(chaveSaida);
+    }
+    var dialogo = DIALOGO_POR_ACAO[acao.tipo] || { titulo: "Amigo passou pela sua fazenda!", icone: "👋", alerta: false };
+    mostrarDialogoVisita(dialogo.titulo, textos[0], dialogo.icone, dialogo.alerta);
+    setHint(textos[0], dialogo.alerta ? "alert" : "good", 4);
+    if (acao.tipo === "regar") sfx.water();
+    else if (acao.tipo === "praga") sfx.pest();
+    else if (acao.tipo === "roubo") sfx.steal();
+    else if (acao.tipo === "bloqueio") { guardDogBarkUntil = timeNow + 1.2; sfx.bark(); }
+    else if (acao.tipo === "flor") sfx.flower();
+    else sfx.select();
+    if (mode === "home" && alterados.length) {
+      var p = homePlots[alterados[0]], c = plotCenter(p);
+      var cores = acao.tipo === "regar" ? ["#4db8e8", "#bdeaff", "#ffffff"]
+        : acao.tipo === "praga" ? ["#8fe05e", "#51b32e", "#c8f7a8"]
+        : ["#ffd34d", "#8fe05e", "#ffffff"];
+      burst(c.x, c.y - 18, cores, 22, 140, acao.tipo === "regar" ? "drop" : "leaf", 5);
+      floater(c.x, c.y - tileH * 1.05,
+        acao.tipo === "regar" ? "Regado pelo amigo! 💧"
+        : acao.tipo === "praga" ? "Praga do amigo! 🐛"
+        : acao.tipo === "roubo" ? "-1 fruto colhido pelo amigo"
+        : "Amigo mexeu aqui!", acao.tipo === "praga" || acao.tipo === "roubo" ? "#ff8fa3" : "#a9e34b");
+    }
+    ultimoHashSalvo = hashEstadoImportante(serializarFazenda());
+    return true;
+  }
+  /* toda ação real (plantar, regar, colher, praga, animal, moedas,
+     XP) agenda a gravação imediata no documento da fazenda; a fila
+     garante um salvamento de cada vez, na ordem, sem um autosave
+     antigo sobrescrever o estado novo nem a ação de um amigo */
+  function agendarSalvarFazendaImediato() {
+    if (saindoDaConta) return;
+    if (timerSalvarImediato) clearTimeout(timerSalvarImediato);
+    timerSalvarImediato = setTimeout(function () {
+      timerSalvarImediato = null;
+      salvarFazenda().catch(function () {});
+    }, 250);
+  }
+  function salvarFazenda(dados) {
+    var tarefa = function () { return salvarFazendaInterna(dados); };
+    var resultado = filaSalvarMinhaFazenda.then(tarefa, tarefa);
+    filaSalvarMinhaFazenda = resultado.catch(function () {});
+    return resultado;
+  }
+  async function salvarFazendaInterna(dados) {
+    if (saindoDaConta) return { online: false, fallback: false };   // não recria o registro que está sendo apagado
     dados = dados || serializarFazenda();
     if (firebasePronto && usuarioOnline && firebaseDB) {
-      await fbStoreMod.setDoc(refFazenda(usuarioOnline.uid), dados, { merge: true });
-      ultimoHashSalvo = hashEstadoImportante(dados);
+      var dadosServidorComAcao = null;
+      if (fbStoreMod.runTransaction) {
+        /* transação: se um amigo mexeu na minha fazenda e o aviso em
+           tempo real ainda não chegou, o autosave NÃO apaga a ação
+           dele com canteiros velhos — mescla a ação dele no que vai
+           gravar e mostra o diálogo logo depois */
+        await fbStoreMod.runTransaction(firebaseDB, async function (transacao) {
+          var snap = await transacao.get(refFazenda(usuarioOnline.uid));
+          var atual = snap.exists() ? snap.data() : null;
+          var acao = atual && acaoDeAmigoPendente(atual);
+          if (atual && Array.isArray(atual.amigos)) {
+            /* amigo que me adicionou agora não some da minha lista
+               por um autosave meu; quem saiu da conta, sai */
+            var uidSaida = null;
+            if (acao && acao.tipo === "saida") {
+              var chaveSaida = chaveAmigoPorCodigo(acao.de);
+              if (chaveSaida) uidSaida = amigosOnline[chaveSaida].uid;
+            }
+            var uniao = (dados.amigos || []).slice();
+            atual.amigos.forEach(function (u) {
+              if (u !== uidSaida && uniao.indexOf(u) < 0) uniao.push(u);
+            });
+            dados.amigos = uniao.filter(function (u) { return u !== uidSaida; });
+          }
+          if (acao && acao.tipo !== "amizade") {
+            var copiaLocal = desserializarCanteiros(dados.canteiros);
+            mesclarCanteirosServidor(copiaLocal, atual.canteiros,
+              acao.canteirosAlterados, acao.tipo === "regar");
+            dados.canteiros = serializarCanteiros(copiaLocal);
+            var textosLocais = (dados.historico || []).map(function (item) { return item.texto; });
+            var novasDoAmigo = (Array.isArray(atual.historico) ? atual.historico : [])
+              .filter(function (item) {
+                return item && item.texto && textosLocais.indexOf(item.texto) < 0 &&
+                  (item.texto.indexOf(acao.de) === 0 || item.texto.indexOf("Amigo " + acao.de) === 0);
+              });
+            if (novasDoAmigo.length) {
+              dados.historico = novasDoAmigo.concat(dados.historico || []).slice(0, limiteHistorico());
+            }
+            dadosServidorComAcao = atual;
+          }
+          transacao.set(refFazenda(usuarioOnline.uid), dados, { merge: true });
+        });
+      } else {
+        await fbStoreMod.setDoc(refFazenda(usuarioOnline.uid), dados, { merge: true });
+      }
       ultimoSalvoEm = dados.atualizadoEm || Date.now();
+      if (dadosServidorComAcao) {
+        processarAcaoAmigo(dadosServidorComAcao);
+        ultimoHashSalvo = hashEstadoImportante(serializarFazenda());
+      } else {
+        ultimoHashSalvo = hashEstadoImportante(dados);
+      }
       return { online: true, fallback: false };
     }
     fallbackLocalFazenda = clonarDados(dados);
@@ -2917,7 +3298,17 @@
       return persistencia.then(function () {
       fbAuthMod.onAuthStateChanged(firebaseAuth, function (user) {
         if (user) aoLogarOnline(user).catch(function (e) { mostrarErroOnline(e); });
-        else aoDeslogarOnline();
+        else {
+          aoDeslogarOnline();
+          /* conta rápida automática: sem isto, plantar sem tocar em
+             entrar deixava a fazenda só local e o Firestore com os
+             canteiros vazios para o amigo. Depois de sair e apagar o
+             registro, só entra de novo ao tocar em entrar. */
+          if (!impedirLoginAutomatico && !saindoDaConta &&
+              typeof apresentacaoAberta !== "undefined" && !apresentacaoAberta) {
+            fbAuthMod.signInAnonymously(firebaseAuth).catch(mostrarErroOnline);
+          }
+        }
       }, function (e) { mostrarErroOnline(e); });
       /* Analytics é opcional: só liga se o navegador suportar e
          qualquer falha é ignorada, sem afetar o jogo. */
@@ -2955,7 +3346,19 @@
     }
     throw new Error("Não foi possível gerar um código único agora. Tente de novo.");
   }
+  var logandoUid = null;
   async function aoLogarOnline(user) {
+    if (logandoUid === user.uid) return;
+    if (usuarioOnline && usuarioOnline.uid === user.uid && cancelarEscutaMinhaFazenda) {
+      usuarioOnline = user;   // ex.: vinculou o Google na mesma conta
+      renderOnlinePanel();
+      return;
+    }
+    logandoUid = user.uid;
+    try { await aoLogarOnlineInterna(user); }
+    finally { logandoUid = null; }
+  }
+  async function aoLogarOnlineInterna(user) {
     usuarioOnline = user;
     ultimoErroOnline = "";
     onlineBtn.classList.add("online-on");
@@ -2971,9 +3374,15 @@
        já salva o resultado, para o amigo ver tudo na visita. */
     var local = fallbackLocalFazenda;
     var localMaisNovo = local && (!dados || (local.atualizadoEm || 0) > (dados.atualizadoEm || 0));
+    escutarMinhaFazenda();
     if (dados) {
       var mesclou = false;
-      if (localMaisNovo && Array.isArray(local.canteiros)) {
+      /* plantou antes da conta automática concluir? A plantação local
+         entra sobre o canteiro vazio/arado da nuvem mesmo se o
+         documento foi atualizado depois (visita de amigo etc.) —
+         era assim que o Firestore ficava com canteiro "empty" e o
+         amigo não via a plantação */
+      if (local && Array.isArray(local.canteiros)) {
         dados.canteiros = (dados.canteiros || []).slice();
         local.canteiros.forEach(function (canteiroLocal, i) {
           var canteiroNuvem = dados.canteiros[i];
@@ -2985,7 +3394,7 @@
       }
       aplicarEstadoFazenda(dados);
       codigoFazenda = codigoValido;
-      if (mesclou) await salvarFazenda();
+      await salvarFazenda();   // documento já reflete o estado real, na hora
       setHint("Fazenda carregada da nuvem! Seu código é " + codigoFazenda + " — quem adicionar esse código vira seu amigo dos dois lados e vê suas plantações.", "good", 4);
       if (Array.isArray(dados.amigos)) {
         for (var i = 0; i < dados.amigos.length; i++) {
@@ -3018,31 +3427,11 @@
     if (cancelarEscutaMinhaFazenda) { cancelarEscutaMinhaFazenda(); cancelarEscutaMinhaFazenda = null; }
     if (!firebasePronto || !usuarioOnline || !firebaseDB || !fbStoreMod.onSnapshot) return;
     cancelarEscutaMinhaFazenda = fbStoreMod.onSnapshot(refFazenda(usuarioOnline.uid), function (snap) {
-      if (!snap.exists() || !usuarioOnline) return;
-      var dados = snap.data();
-      var acao = dados.ultimaAcao;
-      if (!acao || !acao.de || acao.de === codigoFazenda) return;
-      if ((dados.atualizadoEm || 0) <= ultimoSalvoEm) return;
-      if (acao.tipo === "amizade") { descobrirAmigosReciprocos(false).catch(function () {}); return; }
-      var canteirosNovos = desserializarCanteiros(dados.canteiros);
-      var iguais = JSON.stringify(serializarCanteiros(canteirosNovos).map(function (c) {
-        return [c.state, c.crop, c.stage, c.pest, c.stolen];
-      })) === JSON.stringify(serializarCanteiros(homePlots).map(function (c) {
-        return [c.state, c.crop, c.stage, c.pest, c.stolen];
-      }));
-      if (iguais) return;
-      homePlots = canteirosNovos;
-      if (mode === "home") plots = homePlots;
-      if (Array.isArray(dados.historico)) {
-        historico = dados.historico.slice(0, limiteHistorico()).map(function (item) {
-          return { texto: String(item.texto || ""), tipo: item.tipo || "info",
-                   quando: timeNow - Math.max(0, Number(item.idadeSegundos) || 0) };
-        });
-        renderHistorico();
-      }
-      ultimoSalvoEm = dados.atualizadoEm || Date.now();
-      ultimoHashSalvo = hashEstadoImportante(serializarFazenda());
-      setHint("O amigo " + acao.de + " passou pela sua fazenda! Veja no histórico o que ele fez.", "good", 4);
+      if (!snap.exists() || !usuarioOnline || saindoDaConta) return;
+      /* sem comparar relógios nem exigir diferença de canteiro: a
+         rega só muda a umidade e a visita não muda canteiro nenhum,
+         e as duas precisam aparecer na hora (mapa + diálogo) */
+      processarAcaoAmigo(snap.data());
     }, function () { /* sem escuta, o jogo segue igual */ });
   }
   /* amizade recíproca: procura fazendas que têm meu uid na lista de
@@ -3084,6 +3473,7 @@
   }
   function aoDeslogarOnline() {
     if (cancelarEscutaMinhaFazenda) { cancelarEscutaMinhaFazenda(); cancelarEscutaMinhaFazenda = null; }
+    if (cancelarEscutaAmigoVisitado) { cancelarEscutaAmigoVisitado(); cancelarEscutaAmigoVisitado = null; chaveAmigoEscutado = null; }
     usuarioOnline = null;
     onlineBtn.classList.remove("online-on");
     renderOnlinePanel();
@@ -3117,26 +3507,156 @@
   }
   async function loginGoogle() {
     ensureAudio(); sfx.select();
+    impedirLoginAutomatico = false;
     try {
       if (!await inicializarFirebase()) { renderOnlinePanel(); return; }
       var provider = new fbAuthMod.GoogleAuthProvider();
-      await fbAuthMod.signInWithPopup(firebaseAuth, provider);
+      if (usuarioOnline && usuarioOnline.isAnonymous && fbAuthMod.linkWithPopup) {
+        /* vincula o Google na conta rápida: mesmo uid, mesma fazenda
+           e mesmo código, sem criar registro duplicado */
+        try { await fbAuthMod.linkWithPopup(usuarioOnline, provider); }
+        catch (e) {
+          if (e && String(e.code || "").indexOf("credential-already-in-use") >= 0) {
+            await fbAuthMod.signInWithPopup(firebaseAuth, provider);
+          } else throw e;
+        }
+      } else {
+        await fbAuthMod.signInWithPopup(firebaseAuth, provider);
+      }
+      renderOnlinePanel();
     } catch (e) { mostrarErroOnline(e); }
   }
   async function loginRapido() {
     ensureAudio(); sfx.select();
+    impedirLoginAutomatico = false;
     try {
       if (!await inicializarFirebase()) { renderOnlinePanel(); return; }
-      await fbAuthMod.signInAnonymously(firebaseAuth);
+      if (!usuarioOnline) await fbAuthMod.signInAnonymously(firebaseAuth);
+      renderOnlinePanel();
     } catch (e) { mostrarErroOnline(e); }
   }
-  async function logoutOnline() {
+  /* recomeça a fazenda local do zero (botão de reiniciar e saída da
+     conta com registro apagado usam o mesmo caminho) */
+  function reiniciarFazendaLocal(mensagem) {
+    homePlots = makePlots();
+    vizinhoAtualKey = "beto"; neighborPlots = makePlots();
+    neighborDogActive = false; neighborBornAt = -999; dogBarkUntil = 0;
+    VIZINHO_KEYS.forEach(function (key) {
+      vizinhosEstado[key] = { plots: key === vizinhoAtualKey ? neighborPlots : makePlots(),
+                              dogActive: false, bornAt: -999 };
+    });
+    mode = "home"; plots = homePlots;
+    hover = -1; tooltipEl.style.opacity = "0";
+    placeBanner.classList.remove("show");
+    neighborSelectorEl.classList.remove("show");
+    refreshNeighborSelector();
+    visitLabel.textContent = "Visitar Vizinhos";
+    visitBtnEl.setAttribute("aria-label", "Visitar a fazenda de um vizinho (Beto, Lúcia ou Toninho)");
+    coins = SALDO_INICIAL_MOEDAS; shownCoins = SALDO_INICIAL_MOEDAS; harvests = 0; xp = 0; level = 1;
+    hasGuardDog = false; guardDogBarkUntil = 0; nextThiefAt = timeNow + REGRAS.rouboVizinho.primeiraTentativaSegundos;
+    hasChicken = false; chickenTimer = 0; chickenReady = false; chickenPop = 0; chickenHopUntil = 0;
+    animais = { ovelha: novoEstadoAnimal(), vaca: novoEstadoAnimal() };
+    popularidade = 0; floresNoBuque = 0; sendFlowerBtn.hidden = true;
+    pragasColocadasNestaVisita = 0; pestActionsEl.hidden = true;
+    fertilizantes = 0;
+    historico = []; historicoNaoLidos = 0; fecharHistorico(false); renderHistorico();
+    decoracoesCompradas = {}; decorPop = {};
+    selectedSeed = "trigo";
+    filaHistoricoAmigo = [];
+    filaDialogosVisita = []; fecharDialogoVisita();
+    coinsEl.textContent = fmtMoedas(SALDO_INICIAL_MOEDAS); harvestsEl.textContent = "0";
+    particles = []; floaters = []; toolAnims = [];
+    refreshSeedTool(); refreshShopUI(); refreshLevelUI(); refreshPopularityUI();
+    document.body.classList.remove("visitando");
+    reiniciarMissoes();
+    selectTool("hoe", true);
+    if (mensagem) setHint(mensagem, "good", 4.2);
+    hintLockUntil = Math.max(hintLockUntil, timeNow + 0.01);
+  }
+  /* sair da conta apaga o registro antigo: some a fazenda e o código
+     do Firestore, meu uid sai da lista de amigos de cada amigo (com
+     aviso na tela dele) e o jogo local recomeça. Ao entrar de novo é
+     uma fazenda e um código novos, sem fazenda fantasma duplicada
+     aparecendo para os amigos. */
+  var logoutConfirmEl = document.getElementById("logoutConfirm");
+  function fecharConfirmacaoSaida() { logoutConfirmEl.classList.remove("open"); }
+  function logoutOnline() {
     ensureAudio(); sfx.select();
+    if (!usuarioOnline) return;
+    document.getElementById("logoutTexto").textContent =
+      "Sua fazenda online (" + codigoFazenda + ") será apagada, você será removido da lista de amigos " +
+      "e, ao entrar de novo, começará com uma fazenda e um código novos. Isso não tem volta.";
+    logoutConfirmEl.classList.add("open");
+    document.getElementById("logoutCancelBtn").focus();
+  }
+  document.getElementById("logoutCancelBtn").addEventListener("click", function () {
+    ensureAudio(); sfx.select();
+    fecharConfirmacaoSaida();
+  });
+  logoutConfirmEl.addEventListener("click", function (e) {
+    if (e.target === logoutConfirmEl) fecharConfirmacaoSaida();
+  });
+  document.getElementById("logoutConfirmBtn").addEventListener("click", function () {
+    sairEApagarRegistro().catch(mostrarErroOnline);
+  });
+  async function sairEApagarRegistro() {
+    if (saindoDaConta || !usuarioOnline) return;
+    ensureAudio(); sfx.select();
+    fecharConfirmacaoSaida();
+    saindoDaConta = true;
+    impedirLoginAutomatico = true;
+    logoutBtn.disabled = true;
+    var uid = usuarioOnline.uid, codigoAntigo = codigoFazenda;
     try {
-      await salvarFazenda();
+      await filaSalvarAmigo.catch(function () {});   // termina a ação pendente na fazenda do amigo
+      if (cancelarEscutaMinhaFazenda) { cancelarEscutaMinhaFazenda(); cancelarEscutaMinhaFazenda = null; }
+      if (cancelarEscutaAmigoVisitado) { cancelarEscutaAmigoVisitado(); cancelarEscutaAmigoVisitado = null; chaveAmigoEscutado = null; }
+      if (firebasePronto && firebaseDB && fbStoreMod.deleteDoc) {
+        /* apaga primeiro a minha fazenda: se as regras recusarem, nada
+           mais foi mexido e dá para corrigir e tentar de novo */
+        await fbStoreMod.deleteDoc(refFazenda(uid));
+        try { await fbStoreMod.deleteDoc(refCodigo(codigoAntigo)); }
+        catch (e) { /* regra antiga pode barrar apagar o código: ele fica órfão, sem fazenda */ }
+        var chaves = Object.keys(amigosOnline);
+        for (var i = 0; i < chaves.length; i++) {
+          var amigo = amigosOnline[chaves[i]];
+          try {
+            var atualizacao = {
+              atualizadoEm: Date.now(),
+              ultimaAcao: { de: codigoAntigo, quando: Date.now(), tipo: "saida",
+                resumo: "saiu da conta e foi removido dos seus amigos",
+                acoes: ["Amigo " + codigoAntigo + " saiu da conta, apagou o registro antigo e foi removido dos seus amigos."] }
+            };
+            if (fbStoreMod.arrayRemove) {
+              atualizacao.amigos = fbStoreMod.arrayRemove(uid);
+            } else {
+              var docAmigo = await lerDocFresco(refFazenda(amigo.uid));
+              var lista = docAmigo.exists() && Array.isArray(docAmigo.data().amigos)
+                ? docAmigo.data().amigos.filter(function (u) { return u !== uid; }) : [];
+              atualizacao.amigos = lista;
+            }
+            await fbStoreMod.updateDoc(refFazenda(amigo.uid), atualizacao);
+          } catch (e) { /* amigo já apagou a fazenda dele ou regra barrou: a minha já sumiu */ }
+        }
+      }
       if (firebaseAuth) await fbAuthMod.signOut(firebaseAuth);
-      setHint("Você saiu da conta. Sua fazenda continua salva na nuvem para a próxima entrada.", "good", 3.4);
-    } catch (e) { mostrarErroOnline(e); }
+      Object.keys(amigosOnline).slice().forEach(removerAmigoOnline);
+      codigoFazenda = gerarCodigoFazenda();
+      fallbackLocalFazenda = null;
+      ultimaAcaoAmigoProcessada = "";
+      inicioSessaoOnline = Date.now();
+      fecharOnline(false);
+      reiniciarFazendaLocal("Você saiu da conta: o registro antigo (" + codigoAntigo + ") foi apagado e você foi removido dos amigos. " +
+        "Ao entrar de novo, começa uma fazenda nova, com código novo.");
+      ultimoHashSalvo = hashEstadoImportante(serializarFazenda());
+    } catch (e) {
+      mostrarErroOnline(e);
+      if (usuarioOnline) escutarMinhaFazenda();
+    } finally {
+      saindoDaConta = false;
+      logoutBtn.disabled = !usuarioOnline;
+      renderOnlinePanel();
+    }
   }
   function ehAmigoReal(key) {
     return !!(VIZINHOS[key] && VIZINHOS[key].amigoReal && amigosOnline[key]);
@@ -3158,15 +3678,16 @@
       onlineStatusEl.textContent = "Modo local por enquanto: o online com amigos reais ativa quando as chaves do Firebase forem preenchidas em CONFIG_FIREBASE no código. Sua fazenda já salva e carrega pelas funções prontas, usando o fallback local desta sessão.";
     } else if (!logado) {
       onlineStatusEl.textContent = ultimoErroOnline ||
-        "Entre com Google ou conta rápida para salvar sua fazenda na nuvem, garantir seu código único e visitar amigos de verdade. Quem adicionar seu código vira seu amigo dos dois lados automaticamente.";
+        "Entrando na conta rápida automática para sua fazenda gravar no Firebase em tempo real... Se saiu da conta, toque em Conta rápida ou Google para entrar de novo com uma fazenda nova.";
     } else {
-      onlineStatusEl.textContent = "Online conectado! A amizade é dos dois lados: quem adicionar seu código aparece aqui para você visitar de volta, com as plantações dele. Ajudar, furtar ou deixar praga fica salvo na fazenda dele.";
+      onlineStatusEl.textContent = "Online conectado e gravando em tempo real no Firebase: plantar, regar, colher e mexer na fazenda do amigo atualiza o mapa dele na hora, com diálogo de visita. A amizade é dos dois lados: quem adicionar seu código aparece aqui para você visitar de volta.";
     }
     onlineUserEl.hidden = !logado;
     if (logado) {
       onlineUserEl.textContent = "Conta: " + (usuarioOnline.displayName || usuarioOnline.email || "conta rápida") + " · " + codigoFazenda;
     }
-    loginGoogleBtn.disabled = !configurado || logado;
+    loginGoogleBtn.disabled = !configurado || (logado && !usuarioOnline.isAnonymous);
+    loginGoogleBtn.textContent = logado && usuarioOnline.isAnonymous ? "Vincular Google" : "Entrar com Google";
     loginQuickBtn.disabled = !configurado || logado;
     logoutBtn.hidden = !logado;
     friendCodeInput.disabled = !configurado || !logado;
@@ -3400,88 +3921,143 @@
     if (!amigo) return null;
     if (firebasePronto && usuarioOnline && firebaseDB) {
       var snap = await lerDocFresco(refFazenda(amigo.uid));
-      if (snap.exists()) {
-        amigo.dados = snap.data();
-        amigo.codigo = normalizarCodigoFazenda(amigo.dados.codigo) || amigo.codigo;
-        amigo.nome = amigo.dados.nome || amigo.nome;
-        VIZINHOS[key].chanceCachorroAtivo = amigo.dados.cachorroGuarda ? 1 : 0;
-        vizinhosEstado[key] = { plots: desserializarCanteiros(amigo.dados.canteiros),
-                                dogActive: !!amigo.dados.cachorroGuarda, bornAt: timeNow };
-        renderOnlinePanel();
+      if (!snap.exists()) {
+        /* amigo saiu da conta e apagou o registro: some dos amigos,
+           sem fazenda fantasma para visitar */
+        removerAmigoOnline(key);
+        setHint("O amigo " + amigo.codigo + " saiu da conta e apagou o registro antigo, então foi removido dos seus amigos.", "alert", 4);
+        return null;
       }
+      amigo.dados = snap.data();
+      amigo.codigo = normalizarCodigoFazenda(amigo.dados.codigo) || amigo.codigo;
+      amigo.nome = amigo.dados.nome || amigo.nome;
+      VIZINHOS[key].chanceCachorroAtivo = amigo.dados.cachorroGuarda ? 1 : 0;
+      vizinhosEstado[key] = { plots: desserializarCanteiros(amigo.dados.canteiros),
+                              dogActive: !!amigo.dados.cachorroGuarda, bornAt: timeNow };
+      renderOnlinePanel();
     }
     return amigo.dados;
   }
-  function agendarSalvarAmigo() {
-    if (timerSalvarAmigo) clearTimeout(timerSalvarAmigo);
-    timerSalvarAmigo = setTimeout(function () {
-      timerSalvarAmigo = null;
-      salvarAcaoNaFazendaAmigo().catch(mostrarErroOnline);
-    }, 700);
-  }
-  async function salvarAcaoNaFazendaAmigo() {
+  /* ação na fazenda do amigo grava NA HORA no documento dele, só os
+     canteiros alterados (delta), em fila para não inverter a ordem:
+     regar, colher/roubar, soltar/limpar praga, receber/enviar flor e
+     até entrar na fazenda dele avisam o dono em tempo real, sem
+     sobrescrever o que ele fez enquanto eu visitava */
+  function agendarSalvarAmigo(alterados, tipo, resumo) {
     if (!amigoAtualReal()) return;
     var key = vizinhoAtualKey, amigo = amigosOnline[key];
-    var canteiros = serializarCanteiros(neighborPlots);
     var acoes = filaHistoricoAmigo.splice(0, filaHistoricoAmigo.length);
+    if (resumo) acoes = ["Amigo " + codigoFazenda + " " + resumo + "."];
+    if (!acoes.length && !(alterados && Object.keys(alterados).length)) return;
+    var job = { key: key, uid: amigo.uid, alterados: alterados || {},
+                tipo: tipo || "visita", resumo: resumo || "passou pela sua fazenda",
+                acoes: acoes };
+    salvamentosAmigoPendentes++;
+    filaSalvarAmigo = filaSalvarAmigo.then(function () {
+      return salvarAcaoNaFazendaAmigo(job);
+    }).catch(mostrarErroOnline).then(function () {
+      salvamentosAmigoPendentes = Math.max(0, salvamentosAmigoPendentes - 1);
+    });
+  }
+  function anunciarVisitaAmigo() {
+    /* entrar na fazenda do amigo já avisa ele: diálogo na tela dele */
+    agendarSalvarAmigo({}, "visita", "entrou na sua fazenda para visitar");
+  }
+  async function salvarAcaoNaFazendaAmigo(job) {
+    var amigo = amigosOnline[job.key];
+    if (!amigo) return;
+    var indices = Object.keys(job.alterados).map(function (i) { return Number(i); });
     if (!firebasePronto || !usuarioOnline || !firebaseDB) {
       /* sem Firebase: guarda só na cópia local da visita */
-      amigo.dados.canteiros = canteiros;
-      amigo.dados.historico = acoes.map(function (texto) {
+      amigo.dados.canteiros = (amigo.dados.canteiros || []).slice();
+      indices.forEach(function (i) { amigo.dados.canteiros[i] = job.alterados[i]; });
+      amigo.dados.historico = job.acoes.map(function (texto) {
         return { texto: texto, tipo: "visita", idadeSegundos: 0 };
       }).concat(amigo.dados.historico || []).slice(0, limiteHistorico());
       renderOnlinePanel();
       return;
     }
-    var ref = refFazenda(amigo.uid);
+    var ref = refFazenda(job.uid);
+    var agora = Date.now();
     await fbStoreMod.runTransaction(firebaseDB, async function (transacao) {
       var snap = await transacao.get(ref);
-      var historicoAtual = snap.exists() && Array.isArray(snap.data().historico) ? snap.data().historico : [];
-      var historicoNovo = acoes.map(function (texto) {
+      if (!snap.exists()) return;   // amigo apagou o registro no meio da visita
+      var atual = snap.data();
+      var historicoNovo = job.acoes.map(function (texto) {
         return { texto: texto, tipo: "visita", idadeSegundos: 0 };
-      }).concat(historicoAtual).slice(0, limiteHistorico());
-      transacao.update(ref, {
-        canteiros: canteiros,
+      }).concat(Array.isArray(atual.historico) ? atual.historico : []).slice(0, limiteHistorico());
+      var atualizacao = {
         historico: historicoNovo,
-        atualizadoEm: Date.now(),
-        ultimaAcao: { de: codigoFazenda, quando: Date.now(), acoes: acoes }
-      });
-      amigo.dados.canteiros = canteiros;
+        atualizadoEm: agora,
+        ultimaAcao: { de: codigoFazenda, quando: agora, tipo: job.tipo,
+                      resumo: job.resumo, acoes: job.acoes,
+                      canteirosAlterados: indices }
+      };
+      if (indices.length) {
+        var canteiros = (Array.isArray(atual.canteiros) ? atual.canteiros : []).slice();
+        while (canteiros.length < COLS * ROWS) {
+          canteiros.push({ state: "empty", crop: null, growth: 0, moisture: 0, stage: 0,
+                           pest: null, pestAt: -1, pestType: null, stolen: false,
+                           matureAge: 0, spoilWarned: false, seed: canteiros.length });
+        }
+        indices.forEach(function (i) { canteiros[i] = job.alterados[i]; });
+        atualizacao.canteiros = canteiros;
+        amigo.dados.canteiros = canteiros;
+      }
       amigo.dados.historico = historicoNovo;
+      transacao.update(ref, atualizacao);
     });
     renderOnlinePanel();
+  }
+  /* visitando um amigo, escuto o documento dele: se ele plantar,
+     regar, colher ou mexer na fazenda enquanto estou lá, o mapa da
+     visita atualiza na hora (sem apagar a minha ação pendente) */
+  function escutarFazendaAmigoVisitado(key) {
+    if (cancelarEscutaAmigoVisitado) { cancelarEscutaAmigoVisitado(); cancelarEscutaAmigoVisitado = null; }
+    chaveAmigoEscutado = null;
+    var amigo = amigosOnline[key];
+    if (!amigo || !firebasePronto || !usuarioOnline || !firebaseDB || !fbStoreMod.onSnapshot) return;
+    chaveAmigoEscutado = key;
+    cancelarEscutaAmigoVisitado = fbStoreMod.onSnapshot(refFazenda(amigo.uid), function (snap) {
+      if (mode !== "neighbor" || vizinhoAtualKey !== key || salvamentosAmigoPendentes > 0) return;
+      if (!snap.exists()) { removerAmigoOnline(key); return; }
+      var dados = snap.data();
+      amigo.dados = dados;
+      amigo.codigo = normalizarCodigoFazenda(dados.codigo) || amigo.codigo;
+      var alterados = mesclarCanteirosServidor(neighborPlots, dados.canteiros, null, false);
+      neighborDogActive = !!dados.cachorroGuarda;
+      if (vizinhosEstado[key]) {
+        vizinhosEstado[key].plots = neighborPlots;
+        vizinhosEstado[key].dogActive = neighborDogActive;
+      }
+      plots = neighborPlots;
+      if (alterados.length && typeof atualizarBannerVizinho === "function") atualizarBannerVizinho();
+    }, function () { /* sem escuta, a visita segue com a cópia carregada */ });
+  }
+  function pararEscutaAmigoVisitado() {
+    if (cancelarEscutaAmigoVisitado) { cancelarEscutaAmigoVisitado(); cancelarEscutaAmigoVisitado = null; }
+    chaveAmigoEscutado = null;
   }
   function iniciarOnline() {
     renderOnlinePanel();
     ultimoHashSalvo = hashEstadoImportante(serializarFazenda());
-    /* autosave: grava quando algo importante muda (plantio, colheita,
-       compras, missões...), na nuvem ou no fallback local */
+    /* rede de segurança: as ações reais já gravam na hora
+       (agendarSalvarFazendaImediato); este autosave só pega o que
+       escapar, serializando o estado atual na hora de gravar */
     setInterval(function () {
-      var dados = serializarFazenda();
-      if (hashEstadoImportante(dados) !== ultimoHashSalvo) {
-        salvarFazenda(dados).catch(function () {});
+      if (hashEstadoImportante(serializarFazenda()) !== ultimoHashSalvo) {
+        salvarFazenda().catch(function () {});
       }
     }, Math.max(1, ONLINE.salvarACadaSegundos) * 1000);
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) salvarFazenda().catch(function () {});
     });
-    /* a cada 20s: quem me adicionou aparece sem precisar relogar;
-       visitando um amigo, as plantações dele atualizam na tela se
-       ele plantar/colher enquanto estou lá (sem ação minha pendente) */
+    /* a cada 20s: quem me adicionou aparece sem precisar relogar.
+       A fazenda do amigo visitado e a minha já atualizam em tempo
+       real via onSnapshot; isto aqui é só a descoberta recíproca */
     setInterval(function () {
-      if (!firebasePronto || !usuarioOnline) return;
+      if (!firebasePronto || !usuarioOnline || saindoDaConta) return;
       descobrirAmigosReciprocos(false).catch(function () {});
-      if (typeof amigoAtualReal === "function" && amigoAtualReal() &&
-          !timerSalvarAmigo && !filaHistoricoAmigo.length) {
-        var keyVisitada = vizinhoAtualKey;
-        carregarFazendaAmigo(keyVisitada).then(function () {
-          if (mode !== "neighbor" || vizinhoAtualKey !== keyVisitada) return;
-          neighborPlots = vizinhosEstado[keyVisitada].plots;
-          neighborDogActive = vizinhosEstado[keyVisitada].dogActive;
-          plots = neighborPlots;
-          atualizarBannerVizinho();
-        }).catch(function () {});
-      }
     }, 20000);
     if (firebaseConfigurado()) {
       inicializarFirebase().catch(mostrarErroOnline);
@@ -3549,6 +4125,11 @@
     ensureAudio();
     var p = plots[idx], c = plotCenter(p);
     var atNeighbor = mode === "neighbor";
+    /* foto dos canteiros do amigo antes da ação: no fim, só o que
+       mudou grava no documento dele, na hora */
+    var amigoRealAntes = atNeighbor && typeof amigoAtualReal === "function" && amigoAtualReal();
+    var canteirosAntesAmigo = amigoRealAntes ? serializarCanteiros(neighborPlots) : null;
+    var filaAntesAmigo = filaHistoricoAmigo.length;
     toolAnims.push({ tool: tool, x: c.x, y: c.y, t: 0, crop: p.crop || selectedSeed });
 
     if (tool === "hoe") {
@@ -3825,10 +4406,37 @@
           : "Ainda está crescendo... espere ficar madura e brilhando.");
       } else deny(p, atNeighbor ? "Nada maduro para roubar ou receber aí." : "Nada para colher aí. Plante e espere amadurecer.");
     }
-    /* visita a amigo real: qualquer mudança nos canteiros dele
-       (ajudar, furtar, deixar praga, receber flor) é salva de volta
-       na fazenda dele, junto com o registro no histórico dele */
-    if (mode === "neighbor" && typeof amigoAtualReal === "function" && amigoAtualReal()) agendarSalvarAmigo();
+    /* visita a amigo real: só os canteiros que a ação mudou gravam
+       na hora no documento dele, com o aviso para o dono ver o mapa
+       atualizar e o diálogo aparecer. Toque negado não grava nada,
+       para não sobrescrever a fazenda dele com cópia velha. Na minha
+       fazenda, toda ação grava o estado real no meu documento. */
+    if (amigoRealAntes && typeof amigoAtualReal === "function" && amigoAtualReal()) {
+      var canteirosDepoisAmigo = serializarCanteiros(neighborPlots);
+      var alteradosAmigo = {};
+      canteirosDepoisAmigo.forEach(function (canteiro, i) {
+        if (JSON.stringify(canteiro) !== JSON.stringify(canteirosAntesAmigo[i])) {
+          alteradosAmigo[i] = canteiro;
+        }
+      });
+      var nomeCulturaAmigo = p.crop && CULTURAS[p.crop] ? CULTURAS[p.crop].nome.toLowerCase() : "planta";
+      var tipoAcaoAmigo = "visita", resumoAcaoAmigo = "mexeu na sua plantação de " + nomeCulturaAmigo;
+      if (Object.keys(alteradosAmigo).length) {
+        if (tool === "water") { tipoAcaoAmigo = "regar"; resumoAcaoAmigo = "regou sua plantação de " + nomeCulturaAmigo; }
+        else if (tool === "glove") { tipoAcaoAmigo = "limparPraga"; resumoAcaoAmigo = "arrancou as ervas daninhas da sua plantação de " + nomeCulturaAmigo; }
+        else if (tool === "spray") { tipoAcaoAmigo = "limparPraga"; resumoAcaoAmigo = "eliminou as lagartas da sua plantação de " + nomeCulturaAmigo; }
+        else if (tool === "pestWeed") { tipoAcaoAmigo = "praga"; resumoAcaoAmigo = "soltou ervas daninhas na sua plantação de " + nomeCulturaAmigo; }
+        else if (tool === "pestCaterpillar") { tipoAcaoAmigo = "praga"; resumoAcaoAmigo = "soltou lagartas na sua plantação de " + nomeCulturaAmigo; }
+        else if (tool === "basket" && ehFlor(cropOf(p))) { tipoAcaoAmigo = "flor"; resumoAcaoAmigo = "recebeu uma " + nomeCulturaAmigo + " da sua fazenda"; }
+        else if (tool === "basket") { tipoAcaoAmigo = "roubo"; resumoAcaoAmigo = "colheu 1 fruto de " + nomeCulturaAmigo + " da sua fazenda"; }
+        agendarSalvarAmigo(alteradosAmigo, tipoAcaoAmigo, resumoAcaoAmigo);
+      } else if (filaHistoricoAmigo.length > filaAntesAmigo) {
+        agendarSalvarAmigo({}, "bloqueio",
+          "tentou mexer na sua plantação de " + nomeCulturaAmigo + ", mas seu cachorro de guarda bloqueou");
+      }
+    } else if (mode === "home" && typeof agendarSalvarFazendaImediato === "function") {
+      agendarSalvarFazendaImediato();
+    }
   }
   /* ---------------- seleção de ferramenta ---------------- */
   var toolBtns = Array.prototype.slice.call(document.querySelectorAll(".tool"));
@@ -4291,6 +4899,7 @@
     selectedSeed = key;
     sfx.select();
     refreshSeedTool(); refreshShopUI();
+    if (typeof agendarSalvarFazendaImediato === "function") agendarSalvarFazendaImediato();
   }
   function refreshShopUI() {
     shopCoinsEl.textContent = fmtMoedas(coins);
@@ -4577,7 +5186,9 @@
     addPopularidade(POPULARIDADE.pontosEnviarFlor, centerX, gridTopY + tileH * 0.15);
     registrarEventoMissao("florVizinho");
     refreshPopularityUI();
-    if (typeof amigoAtualReal === "function" && amigoAtualReal()) agendarSalvarAmigo();
+    if (typeof amigoAtualReal === "function" && amigoAtualReal()) {
+      agendarSalvarAmigo({}, "flor", "enviou uma flor para você");
+    }
     setHint("Você enviou uma flor " + vizPara() + "! +" + POPULARIDADE.pontosEnviarFlor + " Popularidade (agora " + popularidade + ", bônus de +" + fmtPct(bonusPopularidadePct()) + "% nas suas colheitas). Restam " + floresNoBuque + (floresNoBuque === 1 ? " flor" : " flores") + " no buquê.", "good", 4);
   });
 
@@ -4661,17 +5272,23 @@
     }
   }
   function entrarNaFazendaDoVizinho(key, trocando, amigoCarregado) {
+    if (mode === "neighbor" && key === vizinhoAtualKey &&
+        typeof ehAmigoReal === "function" && ehAmigoReal(key)) {
+      setHint("Você já está na fazenda do amigo " + VIZINHOS[key].codigo + "! Toque em outra plaquinha para trocar, ou em Minha Fazenda para voltar.", "good", 2.8);
+      return;
+    }
     /* amigo real: busca a fazenda atual dele no Firestore antes de
        entrar (canteiros, animais, cachorro e histórico reais) */
     if (!amigoCarregado && typeof ehAmigoReal === "function" && ehAmigoReal(key)) {
       setHint("Carregando a fazenda do amigo " + VIZINHOS[key].codigo + "…", "good", 2.4);
-      carregarFazendaAmigo(key).then(function () {
-        entrarNaFazendaDoVizinho(key, trocando, true);
+      carregarFazendaAmigo(key).then(function (dados) {
+        if (dados) entrarNaFazendaDoVizinho(key, trocando, true);
       }).catch(function () {
-        entrarNaFazendaDoVizinho(key, trocando, true);
+        if (ehAmigoReal(key)) entrarNaFazendaDoVizinho(key, trocando, true);
       });
       return;
     }
+    if (!VIZINHOS[key]) return;   // amigo apagou o registro no meio do caminho
     fecharHistorico(false);
     if (typeof fecharOnline === "function") fecharOnline(false);
     document.body.classList.add("visitando");
@@ -4704,9 +5321,20 @@
     refreshPestButtons();
     hintChegadaVizinho();
     hintLockUntil = Math.max(hintLockUntil, timeNow + 0.01);
+    if (typeof amigoAtualReal === "function" && amigoAtualReal()) {
+      /* avisa o dono na hora ("amigo tal entrou na sua fazenda") e
+         escuta o documento dele para o mapa atualizar em tempo real */
+      anunciarVisitaAmigo();
+      escutarFazendaAmigoVisitado(key);
+    } else if (typeof pararEscutaAmigoVisitado === "function") {
+      pararEscutaAmigoVisitado();
+    }
   }
   function voltarParaMinhaFazenda() {
-    if (typeof amigoAtualReal === "function" && amigoAtualReal()) salvarAcaoNaFazendaAmigo().catch(function () {});
+    if (typeof amigoAtualReal === "function" && amigoAtualReal() && filaHistoricoAmigo.length) {
+      agendarSalvarAmigo({}, "visita", "passou pela sua fazenda");
+    }
+    if (typeof pararEscutaAmigoVisitado === "function") pararEscutaAmigoVisitado();
     fecharHistorico(false);
     document.body.classList.remove("visitando");
     if (missaoExpandidaAntesVisita) {
@@ -5566,6 +6194,12 @@
     setTimeout(function () { apresentacaoEl.style.display = "none"; }, 480);
     ensureAudio(); sfx.select();
     burst(centerX, gridTopY + tileH, ["#8fe05e", "#ffffff", "#ffd34d", "#f783ac"], 30, 200, "star", 5);
+    /* tocou em Jogar: conta rápida automática para a fazenda gravar
+       os dados reais no Firebase desde a primeira ação */
+    if (firebasePronto && firebaseAuth && fbAuthMod && !usuarioOnline &&
+        !impedirLoginAutomatico && !saindoDaConta) {
+      fbAuthMod.signInAnonymously(firebaseAuth).catch(mostrarErroOnline);
+    }
   }
   document.getElementById("btnJogar").addEventListener("click", fecharApresentacao);
   if (reducedMotion) {
@@ -5590,6 +6224,7 @@
     catch (e) { /* sem acesso ao histórico: o jogo segue igual */ }
   }
   function voltarUmaCamada() {
+    if (logoutConfirmEl.classList.contains("open")) { fecharConfirmacaoSaida(); return true; }
     if (apresentacaoAberta) { fecharApresentacao(); return true; }
     if (shopOverlay.classList.contains("open")) { closeShop(); return true; }
     if (onlineAberto) { fecharOnline(false); return true; }
@@ -5628,36 +6263,7 @@
     if (soundOn) { ensureAudio(); sfx.select(); }
   });
   document.getElementById("resetBtn").addEventListener("click", function () {
-    homePlots = makePlots();
-    vizinhoAtualKey = "beto"; neighborPlots = makePlots();
-    neighborDogActive = false; neighborBornAt = -999; dogBarkUntil = 0;
-    VIZINHO_KEYS.forEach(function (key) {
-      vizinhosEstado[key] = { plots: key === vizinhoAtualKey ? neighborPlots : makePlots(),
-                              dogActive: false, bornAt: -999 };
-    });
-    mode = "home"; plots = homePlots;
-    placeBanner.classList.remove("show");
-    neighborSelectorEl.classList.remove("show");
-    refreshNeighborSelector();
-    visitLabel.textContent = "Visitar Vizinhos";
-    visitBtnEl.setAttribute("aria-label", "Visitar a fazenda de um vizinho (Beto, Lúcia ou Toninho)");
-    coins = SALDO_INICIAL_MOEDAS; shownCoins = SALDO_INICIAL_MOEDAS; harvests = 0; xp = 0; level = 1;
-    hasGuardDog = false; guardDogBarkUntil = 0; nextThiefAt = timeNow + REGRAS.rouboVizinho.primeiraTentativaSegundos;
-    hasChicken = false; chickenTimer = 0; chickenReady = false; chickenPop = 0; chickenHopUntil = 0;
-    animais = { ovelha: novoEstadoAnimal(), vaca: novoEstadoAnimal() };
-    popularidade = 0; floresNoBuque = 0; sendFlowerBtn.hidden = true;
-    pragasColocadasNestaVisita = 0; pestActionsEl.hidden = true;
-    fertilizantes = 0;
-    historico = []; historicoNaoLidos = 0; fecharHistorico(false); renderHistorico();
-    decoracoesCompradas = {}; decorPop = {};
-    selectedSeed = "trigo";
-    coinsEl.textContent = fmtMoedas(SALDO_INICIAL_MOEDAS); harvestsEl.textContent = "0";
-    particles = []; floaters = []; toolAnims = [];
-    refreshSeedTool(); refreshShopUI(); refreshLevelUI(); refreshPopularityUI();
-    document.body.classList.remove("visitando");
-    reiniciarMissoes();
-    selectTool("hoe", true);
-    setHint("Fazendinha nova em folha! Você tem " + fmtMoedas(SALDO_INICIAL_MOEDAS) + " moedas e a trilha de missões recomeçou: are o primeiro lote e plante trigo por " + fmtMoedas(CULTURAS.trigo.custoPlantio) + " moedas.", "good", 3.4);
+    reiniciarFazendaLocal("Fazendinha nova em folha! Você tem " + fmtMoedas(SALDO_INICIAL_MOEDAS) + " moedas e a trilha de missões recomeçou: are o primeiro lote e plante trigo por " + fmtMoedas(CULTURAS.trigo.custoPlantio) + " moedas.");
     if (typeof salvarFazenda === "function") salvarFazenda().catch(function () {});
   });
 
@@ -5806,6 +6412,7 @@
         }
         if (remaining <= 0) {
           p.state = "spoiled"; p.pop = 0.55; p.pest = null; p.pestAt = -1;
+          if (typeof agendarSalvarFazendaImediato === "function") agendarSalvarFazendaImediato();
           registrarHistorico(ehFlor(cropOf(p))
             ? "A plantação de " + cropOf(p).nome.toLowerCase() + " murchou antes da colheita — sem Popularidade dessa vez."
             : "A plantação de " + cropOf(p).nome.toLowerCase() + " estragou antes da colheita — sem lucro dessa vez.", "estrago");
@@ -5845,6 +6452,7 @@
         var st = stageOf(p);
         if (st !== p.stage) {
           p.stage = st; p.pop = 0.45;
+          if (list === homePlots && typeof agendarSalvarFazendaImediato === "function") agendarSalvarFazendaImediato();
           if (onScreen) {
             var c = plotCenter(p);
             burst(c.x, c.y - 20, ["#c8f7a8", "#ffffff", "#fff3b0"], 10, 80, "star", 4);
@@ -5853,6 +6461,7 @@
         }
         if (p.growth >= crop.tempoCrescimento) {
           p.growth = crop.tempoCrescimento; p.state = "mature"; p.pop = 0.55; p.stage = 2;
+          if (list === homePlots && typeof agendarSalvarFazendaImediato === "function") agendarSalvarFazendaImediato();
           p.matureAge = 0; p.spoilWarned = false;
           if (onScreen) {
             var cc = plotCenter(p);
@@ -5866,6 +6475,7 @@
           }
         } else if (p.moisture <= 0) {
           p.moisture = 0;
+          if (list === homePlots && typeof agendarSalvarFazendaImediato === "function") agendarSalvarFazendaImediato();
           if (onScreen) setHint(mode === "neighbor"
             ? "A terra do vizinho secou! Regue para ganhar +" + REGRAS.xpRegarVizinho + " XP."
             : "A terra secou! Use o regador para a planta de " + crop.nome.toLowerCase() + " continuar crescendo.", "alert", 3);
